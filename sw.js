@@ -1,0 +1,5 @@
+const CACHE='tg-v1';
+const ASSETS=["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "game/grass.js", "game/audio.js", "game/fx.js", "game/game.css", "game/sky.js", "game/vehicles.js", "game/input.js", "game/animals.js", "game/terrain.js", "game/player.js", "game/assets.js", "game/ui.js", "game/util.js", "game/main.js", "game/world.js", "game/vendor/Sky.js", "game/vendor/three.module.js", "game/vendor/BufferGeometryUtils.js"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(n=>{const cl=n.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));return n}).catch(()=>caches.match('./'))))});
