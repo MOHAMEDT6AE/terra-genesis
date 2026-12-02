@@ -117,4 +117,4 @@
 .tg-q-item b{display:block;font-size:14px;color:#f3d58a}
 .tg-q-item small{display:block;font-size:11.5px;color:#c4d0b4}
 
-@media (max-height:480px) and (orientation:landscape){.tg-compass{top:74px}}
+@media (max-height:480px) and (orientation:landscape){.tg-compass{top:74px}.tg-quest{top:46px}}
