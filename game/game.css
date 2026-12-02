@@ -102,3 +102,19 @@
 .tg-fx{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
 .tg-num{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap;direction:ltr}
 .tg-num.big{font-size:22px}
+/* phase 9: quests + compass */
+.tg-quest{position:absolute;top:10px;right:10px;max-width:44vw;background:rgba(0,0,0,.5);border:1px solid rgba(243,213,138,.4);border-radius:12px;padding:6px 10px;pointer-events:auto;cursor:pointer}
+.tg-q-t{font-size:12.5px;color:#f3d58a;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-compass{position:absolute;top:40px;left:50%;transform:translateX(-50%);width:min(280px,48vw);height:20px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);border-radius:10px;overflow:hidden}
+.tg-cmp-in{position:relative;width:100%;height:100%}
+.tg-cmp-in span{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:11px;white-space:nowrap}
+.tg-cmp-in .dir{color:#fff;font-weight:700}
+.tg-cmp-in .poi{font-size:12px}
+.tg-q-item{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 12px}
+.tg-q-item.done{opacity:.55}
+.tg-q-item.cur{border-color:#f3d58a;background:rgba(243,213,138,.1)}
+.tg-q-st{font-size:17px}
+.tg-q-item b{display:block;font-size:14px;color:#f3d58a}
+.tg-q-item small{display:block;font-size:11.5px;color:#c4d0b4}
+
+@media (max-height:480px) and (orientation:landscape){.tg-compass{top:74px}}

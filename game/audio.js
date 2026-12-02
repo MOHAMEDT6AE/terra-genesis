@@ -29,6 +29,8 @@ export class Sound{
       case 'shatter':this.noise(0.25,0.55,2600);this.tone(500,0.12,'square',0.2,-350);setTimeout(()=>this.noise(0.18,0.3,1800),110);break;
       case 'die':this.tone(220,0.3,'sawtooth',0.3,-160);this.noise(0.2,0.3,500);break;
       case 'win':[523,659,784,1047].forEach((f,i)=>setTimeout(()=>this.tone(f,0.25,'triangle',0.4),i*160));break;
+      case 'quest':[660,880].forEach((f,i)=>setTimeout(()=>this.tone(f,0.14,'sine',0.35),i*110));break;
+      case 'chest':this.tone(330,0.12,'triangle',0.35);setTimeout(()=>this.tone(495,0.1,'triangle',0.3),100);setTimeout(()=>this.tone(660,0.16,'triangle',0.35),200);break;
     }}
   engineStart(){if(!this.on)return;this.init();this.resume();if(!this.ctx||this.engine)return;
     try{const o=this.ctx.createOscillator();const g=this.ctx.createGain();o.type='sawtooth';o.frequency.value=70;g.gain.value=0.06;o.connect(g);g.connect(this.master);o.start();this.engine={o,g};}catch(e){}}

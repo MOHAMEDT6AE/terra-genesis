@@ -18,6 +18,8 @@ export class UI{
         <div class="tg-srow tg-stam" data-k="stamina"><img src="${icon('bolt',36)}" alt=""><b><s></s></b></div>
       </div>
       <div class="tg-clock"><span class="tg-day"></span><span class="tg-time"></span><span class="tg-place"></span><span class="tg-wpn"></span></div>
+      <div class="tg-compass"><div class="tg-cmp-in"></div></div>
+      <div class="tg-quest" role="button"><span class="tg-q-t"></span></div>
       <div class="tg-top-btns"><button type="button" class="tg-ib" data-a="craft">🛠 صناعة</button><button type="button" class="tg-ib" data-a="build">🧱 بناء</button><button type="button" class="tg-ib" data-a="bag">🎒 حقيبة</button><button type="button" class="tg-ib" data-a="pause">☰</button></div>
       <div class="tg-toasts"></div>
       <div class="tg-prompt" hidden></div>
@@ -30,6 +32,8 @@ export class UI{
     this.dayEl=this.hud.querySelector('.tg-day');this.timeEl=this.hud.querySelector('.tg-time');this.placeEl=this.hud.querySelector('.tg-place');this.wpnEl=this.hud.querySelector('.tg-wpn');
     this.toasts=this.hud.querySelector('.tg-toasts');this.prompt=this.hud.querySelector('.tg-prompt');this.hint=this.hud.querySelector('.tg-hint');
     this.marker=this.hud.querySelector('.tg-marker');this.markerIc=this.marker.querySelector('.tg-mk-ic');this.markerTx=this.marker.querySelector('.tg-mk-tx');
+    this.cmpIn=this.hud.querySelector('.tg-cmp-in');this.questEl=this.hud.querySelector('.tg-quest');this.questTx=this.hud.querySelector('.tg-q-t');
+    this.questEl.addEventListener('click',()=>cb.quests());
     this.hud.querySelector('[data-a=pause]').addEventListener('click',()=>cb.pause());
     this.hud.querySelector('[data-a=bag]').addEventListener('click',()=>cb.bag());
     this.hud.querySelector('[data-a=craft]').addEventListener('click',()=>cb.craft());
@@ -47,6 +51,10 @@ export class UI{
     this.stamFill.style.width=Math.max(0,Math.min(100,s.stamina))+'%';this.srows.stamina.classList.toggle('low',s.stamina<22);
   }
   setWeapon(t){this.wpnEl.textContent=t||'';}
+  setQuest(t){this.questTx.textContent=t||'';}
+  setCompass(es){let h='';for(const e of es)h+=`<span class="${e.cls}" style="left:${(e.x*100).toFixed(1)}%">${e.ch}</span>`;this.cmpIn.innerHTML=h;}
+  quests(list,idx,back){const rows=list.map((q,i)=>{const st=i<idx?'✅':i===idx?'▶️':'🔒';return `<div class="tg-q-item ${i<idx?'done':i===idx?'cur':''}"><span class="tg-q-st">${st}</span><div><b>${q.t}</b>${q.d?`<small>${q.d}</small>`:''}</div></div>`;}).join('');
+    this.show(`<div class="tg-title2">📋 المهام</div><div class="tg-reclist">${rows}</div><div class="tg-menu-btns"><button class="tg-mbtn tg-primary" data-a="back" type="button">رجوع</button></div>`,s=>s.querySelector('[data-a=back]').addEventListener('click',back));}
   setClock(day,h,place,stage){this.dayEl.textContent='اليوم '+day;const hh=Math.floor(h),mm=Math.floor((h-hh)*60);const ap=hh>=12?'م':'ص';const h12=((hh+11)%12)+1;this.timeEl.textContent=`${h12}:${String(mm).padStart(2,'0')} ${ap}`;this.placeEl.textContent=(place||'')+(stage?' • '+stage:'');}
   setMarker(x,y,label,kind,edge){if(!label){this.marker.hidden=true;return;}
     this.marker.hidden=false;this.marker.style.left=x+'px';this.marker.style.top=y+'px';
@@ -69,7 +77,7 @@ export class UI{
       <button class="tg-mbtn ${hasSave?'':'tg-primary'}" data-a="new" type="button">${hasSave?'لعبة جديدة':'ابدأ اللعب'}</button>
       <button class="tg-mbtn" data-a="settings" type="button">الإعدادات</button>
       <button class="tg-mbtn" data-a="help" type="button">طريقة اللعب</button></div>
-      <div class="tg-ver">المرحلة 8: الضرب والتجميع بالأيقونات</div>`,s=>{
+      <div class="tg-ver">المرحلة 9: المهام والبوصلة والكنوز</div>`,s=>{
       s.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>this.cb.menuAction(b.dataset.a)));});
   }
   pauseMenu(){this.show(`<div class="tg-title2">متوقف مؤقتاً</div><div class="tg-menu-btns">
@@ -80,6 +88,10 @@ export class UI{
     <button class="tg-mbtn" data-a="save" type="button">حفظ الآن</button></div>`,s=>{s.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>this.cb.pauseAction(b.dataset.a)));});}
   help(back){this.show(`<div class="tg-title2">طريقة اللعب</div><div class="tg-help">
     <p>• الجويستيك على الشمال للحركة، واسحب على اليمين لتحريك الكاميرا.</p>
+    <p>• المهام 📋 فوق على اليمين بترشدك خطوة بخطوة من أول عصاية لحد منارة الأمل. اضغط عليها تشوف القائمة كلها.</p>
+    <p>• البوصلة فوق في النص بتوريك الاتجاهات (ش/ق/ج/غ) وأماكن مهمة: 🏚 قرية مهجورة، ⛏ كهف، 🔥 موقدك.</p>
+    <p>• صناديق الكنز 📦 في القرى المهجورة وجوّه الكهوف — فيها غنائم جاهزة.</p>
+    <p>• الأرانب سريعة وسهلة للصيد الأول. خد بالك من الدببة في المرتفعات — قوية بس غنيمتها كبيرة.</p>
     <p>• زر «هجوم» الأحمر شغال دايماً: اضرب بإيدك الأشجار والصخور والحيوانات من غير أي أداة. السهم ▼ الأخضر على الشاشة بيدلك على أقرب حاجة تجمعها.</p>
     <p>• زر «قفز» و«ركض» (اضغط للتثبيت). الجري بيستهلك طاقة.</p>
     <p>• قرب من العصي والحجارة والألياف وشجيرات التوت واضغط «تفاعل».</p>

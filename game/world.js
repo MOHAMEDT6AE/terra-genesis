@@ -106,6 +106,11 @@ export class World{
       m.position.set(x,y+0.45,z);m.scale.y=1.7;m.rotation.y=r()*3;m.castShadow=true;g.add(m);
       c.items.push({x,y,z,ry:0,s:1,id,type:'crystal',mesh:m});}
     const light=new THREE.PointLight(0x40d8b8,14,13,1.8);light.position.set(v.x,T.H(v.x,v.z)+2.4,v.z);g.add(light);
+    // صندوق كنز الكهف
+    {const idc='chest_c'+v.id;
+      if(!this.collected.has(idc)){const a=r()*6.28,rr=2+r()*3;const chX=v.x+Math.cos(a)*rr,chZ=v.z+Math.sin(a)*rr;const cy=T.H(chX,chZ);
+        const cm=this.makeChest();cm.position.set(chX,cy,chZ);cm.rotation.y=r()*6;g.add(cm);
+        c.items.push({x:chX,y:cy,z:chZ,ry:0,s:1,id:idc,type:'chest',mesh:cm,loot:this.rollChestLoot(r,true)});}}
     v.caveGroup=g;
   }
   key(cx,cz){return cx+','+cz;}
@@ -233,7 +238,28 @@ export class World{
       if(this.noteRead.has(nt.id)){} c.items.push(o);
       const mm=new THREE.Mesh(this.geo.note,this.mats.item);mm.position.set(o.x,o.y,o.z);mm.rotation.y=k;g.add(mm);o.mesh=mm;mm.userData.own=false;
       const gl=new THREE.PointLight(0xffd9a0,0.0,0);});
+    // صندوق كنز في القرية
+    {const idc='chest_v'+v.id;
+      if(!this.collected.has(idc)){const a=r()*6.28,rr=3+r()*5;const chX=v.x+Math.cos(a)*rr,chZ=v.z+Math.sin(a)*rr;const cy=T.H(chX,chZ);
+        const cm=this.makeChest();cm.position.set(chX,cy,chZ);cm.rotation.y=r()*6;g.add(cm);
+        c.items.push({x:chX,y:cy,z:chZ,ry:0,s:1,id:idc,type:'chest',mesh:cm,loot:this.rollChestLoot(r,false)});}}
     c.villageGroup=g;
+  }
+  makeChest(){
+    const g=new THREE.Group();
+    const wood=new THREE.MeshStandardMaterial({color:0x7a4f26,roughness:0.8});const dark=new THREE.MeshStandardMaterial({color:0x54371a,roughness:0.8});
+    const body=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.4,0.46),wood);body.position.y=0.2;body.castShadow=true;g.add(body);
+    const lid=new THREE.Mesh(new THREE.BoxGeometry(0.74,0.16,0.48),dark);lid.position.y=0.46;lid.castShadow=true;g.add(lid);
+    const latch=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.12,0.04),new THREE.MeshStandardMaterial({color:0xf3c44d,metalness:0.7,roughness:0.35,emissive:0x4a3208}));latch.position.set(0,0.38,0.25);g.add(latch);
+    const gl=new THREE.PointLight(0xffd9a0,2.2,5,1.8);gl.position.y=0.7;g.add(gl);
+    return g;
+  }
+  rollChestLoot(r,cave){
+    const pool=cave?[['crystal',2],['ironIngot',2],['copperIngot',2],['arrow',8],['meatCooked',2]]
+      :[['wood',5],['fiber',4],['meatCooked',2],['arrow',6],['hide',2],['copperIngot',1]];
+    const loot={};const n=3;
+    for(let k=0;k<n;k++){const [key,v]=pool[Math.floor(r()*pool.length)];loot[key]=(loot[key]||0)+v;}
+    return Object.entries(loot);
   }
   // ---- queries
   groundAt(x,z){return this.T.H(x,z);}
@@ -379,7 +405,7 @@ export class World{
     if(o.type==='berries'){// bush stays, berries vanish
       hide(c.ims.berries,c.lists.berries);o.taken=false;o.eaten=true;o.regrow=0;this.collected.delete(o.id);o.type='bush_empty';return;}
     if(o.type==='stick')hide(c.ims.stick,c.lists.stick);if(o.type==='stone')hide(c.ims.stone,c.lists.stone);if(o.type==='fiber')hide(c.ims.fiber,c.lists.fiber);
-    if(o.type==='note'||o.type==='crystal'){if(o.mesh)o.mesh.visible=false;}
+    if(o.mesh)o.mesh.visible=false;
   }
   waterNear(x,z,dir){ // is there water within 2.6m ahead/around?
     for(let r=0.6;r<=2.8;r+=0.6)for(let k=0;k<8;k++){const a=k/8*6.283;const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(this.T.H(px,pz)<-0.05)return true;

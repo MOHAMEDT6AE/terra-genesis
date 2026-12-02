@@ -83,10 +83,39 @@ export function makeGolem(){
   return {g,legs:[{pv:legL,phase:0},{pv:legR,phase:Math.PI}],neck:null,bodyMat:bm,center:1.5,r:1.1,kind:'golem',armR};
 }
 
+export function makeRabbit(){
+  const g=new THREE.Group();
+  const bm=mat(0xb8a894).clone();const cream=mat(0xe8e0d0);
+  const bd=new THREE.Mesh(new THREE.SphereGeometry(0.16,9,7),bm);bd.scale.set(1.3,0.95,0.9);bd.position.y=0.24;g.add(bd);
+  const head=new THREE.Group();head.position.set(0.2,0.34,0);g.add(head);
+  const hd=new THREE.Mesh(new THREE.SphereGeometry(0.1,9,7),bm);head.add(hd);
+  for(const s of [-1,1]){const e=new THREE.Mesh(new THREE.CapsuleGeometry(0.025,0.14,3,5),bm);e.position.set(-0.02,0.14,s*0.045);e.rotation.x=s*0.15;head.add(e);}
+  const eyeM=mat(0x2a2018,0.4);for(const s of [-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(0.014,5,4),eyeM);e.position.set(0.07,0.03,s*0.06);head.add(e);}
+  const tl=new THREE.Mesh(new THREE.SphereGeometry(0.05,6,5),cream);tl.position.set(-0.2,0.26,0);g.add(tl);
+  const legs=legs4(g,bm,0.1,0.07,0.13,0.02,0.13);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+  return {g,legs,neck:head,bodyMat:bm,center:0.28,r:0.4,kind:'rabbit'};
+}
+export function makeBear(){
+  const g=new THREE.Group();
+  const bm=mat(0x4a3826).clone();const dark=mat(0x33261a);
+  const bd=new THREE.Mesh(new THREE.CapsuleGeometry(0.45,0.8,4,10),bm);bd.rotation.z=Math.PI/2;bd.position.y=0.95;g.add(bd);
+  const hump=new THREE.Mesh(new THREE.SphereGeometry(0.3,8,7),dark);hump.position.set(0.25,1.3,0);g.add(hump);
+  const head=new THREE.Group();head.position.set(0.72,1.1,0);g.add(head);
+  const hd=new THREE.Mesh(new THREE.SphereGeometry(0.26,10,8),bm);hd.scale.set(1.1,0.95,0.9);head.add(hd);
+  const sn=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.13,0.2,8),dark);sn.rotation.z=Math.PI/2;sn.position.set(0.26,-0.06,0);head.add(sn);
+  for(const s of [-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(0.07,6,5),dark);e.position.set(-0.08,0.22,s*0.16);head.add(e);}
+  const legs=legs4(g,dark,0.4,0.26,0.62,0.085,0.62);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+  return {g,legs,neck:head,bodyMat:bm,center:1.0,r:1.0,kind:'bear'};
+}
+
 const KINDS={
   deer:{make:makeDeer,hp:30,speed:6.4,name:'غزال',loot:[['meatRaw',2],['hide',1]]},
+  rabbit:{make:makeRabbit,hp:12,speed:7.2,name:'أرنب',loot:[['meatRaw',1]]},
   boar:{make:makeBoar,hp:60,speed:5.6,dmg:9,name:'خنزير بري',loot:[['meatRaw',3],['hide',2]]},
   wolf:{make:makeWolf,hp:45,speed:6.9,dmg:12,name:'ذئب',loot:[['meatRaw',1],['fang',1]]},
+  bear:{make:makeBear,hp:120,speed:5.4,dmg:16,name:'دب',loot:[['meatRaw',4],['hide',3]]},
   golem:{make:makeGolem,hp:220,speed:2.6,dmg:22,name:'غول الكهف الأسطوري',loot:[['crystal',5],['mountHeart',1]]},
 };
 
@@ -106,11 +135,11 @@ export class Animals{
     this.tmpV=new THREE.Vector3();
   }
   clear(){for(const a of this.list)this.scene.remove(a.g);for(const l of this.loot)this.scene.remove(l.mesh);for(const ar of this.arrows)this.scene.remove(ar.mesh);this.list.length=0;this.loot.length=0;this.arrows.length=0;}
-  findSpot(px,pz,minD,maxD){
+  findSpot(px,pz,minD,maxD,minH=1.6,maxH=62){
     const T=this.world.T;
     for(let k=0;k<12;k++){const a=Math.random()*6.283;const d=minD+Math.random()*(maxD-minD);
       const x=px+Math.cos(a)*d,z=pz+Math.sin(a)*d;const h=T.H(x,z);
-      if(h<1.6||h>62)continue;if(T.slope(x,z)>0.55)continue;if(T.riverDist(x,z)<6)continue;
+      if(h<minH||h>maxH)continue;if(T.slope(x,z)>0.55)continue;if(T.riverDist(x,z)<6)continue;
       if(this.world.inVillage(x,z,14))continue;
       return {x,z};}
     return null;
@@ -125,14 +154,16 @@ export class Animals{
   }
   manage(ctx){
     const {px,pz,night}=ctx;
-    let deer=0,boar=0,wolf=0;
+    let deer=0,boar=0,wolf=0,rabbit=0,bear=0;
     for(let i=this.list.length-1;i>=0;i--){const a=this.list[i];const d=Math.hypot(a.x-px,a.z-pz);
       if(a.tamed)continue;
       if(d>200||(a.kind==='wolf'&&night<0.2&&d>55)||(a.kind==='golem'&&d>90)){this.scene.remove(a.g);this.list.splice(i,1);continue;}
-      if(a.kind==='deer')deer++;else if(a.kind==='boar')boar++;else wolf++;}
+      if(a.kind==='deer')deer++;else if(a.kind==='boar')boar++;else if(a.kind==='rabbit')rabbit++;else if(a.kind==='bear')bear++;else wolf++;}
     if(night>0.5){while(wolf<3){const s=this.findSpot(px,pz,42,75);if(!s)break;this.spawn('wolf',s.x,s.z);wolf++;}}
     if(deer<5){const s=this.findSpot(px,pz,50,130);if(s)this.spawn('deer',s.x,s.z);}
     if(boar<3){const s=this.findSpot(px,pz,55,140);if(s)this.spawn('boar',s.x,s.z);}
+    if(rabbit<4){const s=this.findSpot(px,pz,35,110);if(s)this.spawn('rabbit',s.x,s.z);}
+    if(bear<1&&this.world.T.H(px,pz)>20){const s=this.findSpot(px,pz,60,130,22,60);if(s)this.spawn('bear',s.x,s.z);}
     if(this.list.length>14){const a=this.list.find(q=>Math.hypot(q.x-px,q.z-pz)>120);if(a){this.scene.remove(a.g);this.list.splice(this.list.indexOf(a),1);}}
   }
   moveTo(a,tx,tz,speed,dt){
@@ -161,7 +192,7 @@ export class Animals{
     if(a.tamed){
       // الرفيق: يهاجم الأعداء القريبين من اللاعب أو يتبعك
       let foe=null,fd=16;
-      for(const b of this.list){if(b.tamed||b.dead!==undefined||b.kind==='deer'||b.kind==='golem')continue;
+      for(const b of this.list){if(b.tamed||b.dead!==undefined||b.kind==='deer'||b.kind==='rabbit'||b.kind==='golem')continue;
         const hostile=b.aggro||(b.kind==='wolf'&&night>0.5);if(!hostile)continue;
         const d=Math.hypot(b.x-px,b.z-pz);if(d<fd){fd=d;foe=b;}}
       if(foe){const dd=Math.hypot(foe.x-a.x,foe.z-a.z);
@@ -182,6 +213,21 @@ export class Animals{
         const d=Math.max(dist,0.1);this.moveTo(a,a.x-dx/d*30,a.z-dz/d*30,K.speed,dt);
       }else if(a.wt<=0){a.wt=3+Math.random()*4;a.tx=a.x+(Math.random()-0.5)*24;a.tz=a.z+(Math.random()-0.5)*24;a.state=Math.random()<0.5?'graze':'walk';}
       else if(a.state==='walk'){this.moveTo(a,a.tx,a.tz,1.7,dt);}
+    }else if(a.kind==='rabbit'){
+      if(a.fleeT>0||dist<12){a.fleeT=Math.max(a.fleeT-dt,0);
+        const d=Math.max(dist,0.1);this.moveTo(a,a.x-dx/d*26,a.z-dz/d*26,K.speed,dt);
+      }else if(a.wt<=0){a.wt=2+Math.random()*3;a.tx=a.x+(Math.random()-0.5)*18;a.tz=a.z+(Math.random()-0.5)*18;a.state='walk';}
+      else if(a.state==='walk'){this.moveTo(a,a.tx,a.tz,1.4,dt);}
+    }else if(a.kind==='bear'){
+      if(a.aggro){
+        if(dist>45)a.aggro=false;
+        else{this.moveTo(a,px,pz,K.speed,dt);
+          if(dist<2.0&&a.atkCd<=0){a.atkCd=1.4;onHit(K.dmg,a.x,a.z);}}
+      }else{
+        if(dist<6)a.aggro=true;
+        else if(a.wt<=0){a.wt=5+Math.random()*4;a.tx=a.x+(Math.random()-0.5)*20;a.tz=a.z+(Math.random()-0.5)*20;a.state='walk';}
+        else if(a.state==='walk')this.moveTo(a,a.tx,a.tz,1.5,dt);
+      }
     }else if(a.kind==='boar'){
       if(a.aggro){
         if(dist>40)a.aggro=false;
@@ -236,7 +282,7 @@ export class Animals{
   hurt(a,dmg,kx=0,kz=0){
     a.hp-=dmg;a.hurtT=0.3;a.x+=kx*1.7;a.z+=kz*1.7;
     if(this.onHurt)this.onHurt(a,dmg);
-    if(a.kind==='deer')a.fleeT=3;else a.aggro=true;
+    if(a.kind==='deer'||a.kind==='rabbit')a.fleeT=3;else a.aggro=true;
     if(a.hp<=0){this.kill(a);return true;}return false;
   }
   kill(a){
