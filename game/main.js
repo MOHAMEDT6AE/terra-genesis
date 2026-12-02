@@ -108,7 +108,7 @@ export class Game{
   }
   openBag(fromPause){if(this.state!=='play'&&this.state!=='paused')return;this.state='paused';const show=()=>this.ui.bag(this.inv,this.equip,{back:()=>{this.ui.clear();this.state='play';this.last=performance.now();},onEquip:id=>{this.setEquip(id);show();},onEat:id=>{this.doEat(id);show();},onDeploy:k=>{this.deployVehicle(k);show();}});show();}
   deployVehicle(kind){if((this.inv[kind]||0)<=0)return;const P=this.player;const fx=Math.sin(P.heading),fz=Math.cos(P.heading);this.inv[kind]--;this.vehicles.deploy(kind,P.pos.x+fx*3,P.pos.z+fz*3,P.heading+Math.PI);this.ui.toast(kind==='car'?'نزلت العربية':'نزل الموتوسيكل','good');}
-  setEquip(id){if(!this.inv[id])return;this.equip=this.equip===id?null:id;this.player.setWeapon(this.equip);this.input.setAtkVisible(!!this.equip);this.ui.setWeapon(this.weaponLabel());}
+  setEquip(id){if(!this.inv[id])return;this.equip=this.equip===id?null:id;this.player.setWeapon(this.equip);this.input.setAtkVisible(true);this.ui.setWeapon(this.weaponLabel());}
   weaponLabel(){if(!this.equip)return '';return {spear:'رمح حجري',sword:'سيف حجري',ironSword:'سيف حديدي',bow:'قوس'}[this.equip]+(this.equip==='bow'?` (${this.inv.arrow||0})`:'');}
   doEat(id){const S=this.stats;
     if(id==='meatCooked'&&this.inv.meatCooked>0){this.inv.meatCooked--;S.hunger=clamp(S.hunger+40,0,100);S.health=clamp(S.health+4,0,100);this.sound.play('eat');this.ui.toast('أكلت لحم مشوي','good');}
@@ -153,7 +153,7 @@ const s=this.buildSpec();const err=this.world.canPlace(this.bs.sel,s);if((this.i
   resume(){try{this.root.scrollIntoView({block:'end'});}catch(e){}this.ui.clear();this.state='play';this.last=performance.now();}
   // ---- game start
   fresh(){const sp=this.world.T.spawn;this.stats={health:100,hunger:90,thirst:85,stamina:100};this.inv=NEWINV();this.clearPieces();this.toggleBuild(false);this.atm.time=8.2;this.dayHours=0;this.world.collected.clear();this.world.noteRead.clear();
-    this.equip=null;this.player.setWeapon(null);this.player.setArmor(false);this.input.setAtkVisible(false);this.ui.setWeapon('');if(this.animals)this.animals.clear();this.nightWarned=false;this.golemKilled=false;if(this.vehicles)this.vehicles.clear();this.riding=null;this.beaconPlaced=false;this.sound.engineStop();this.hitStop=0;if(this.fx)this.fx.clear();
+    this.equip=null;this.player.setWeapon(null);this.player.setArmor(false);this.input.setAtkVisible(true);this.ui.setWeapon('');if(this.animals)this.animals.clear();this.nightWarned=false;this.golemKilled=false;if(this.vehicles)this.vehicles.clear();this.riding=null;this.beaconPlaced=false;this.sound.engineStop();this.hitStop=0;if(this.fx)this.fx.clear();
     this.player.setPos(sp.x,this.world.T.H(sp.x,sp.z),sp.z);this.player.vy=0;this.yaw=Math.PI*0.9;this.pitch=0.38;this.sinceSave=0;this.lastNote=null;}
   begin(){this.sound.init();this.sound.resume();try{this.root.scrollIntoView({block:'end',inline:'nearest'});}catch(e){}this.ui.clear();this.ui.showHud(true);this.state='play';this.last=performance.now();this.ui.setHint('');setTimeout(()=>this.ui.setHint(''),0);this.input.setScale(this.settings.uiScale,0.9);}
   async newGame(){this.fresh();this.ad.saveAdapter.save&&this.ad.saveAdapter.clear();await this.world.loadAround(this.player.pos.x,this.player.pos.z);this.begin();this.ui.toast('صحيت على شاطئ جزيرة تيرا...');setTimeout(()=>this.ui.toast('اجمع عصي وحجارة وألياف وابدأ'),3000);this.ui.setHint('اسحب على اليمين لتحريك الكاميرا');setTimeout(()=>this.ui.setHint(''),9000);}
@@ -246,7 +246,6 @@ const s=this.buildSpec();const err=this.world.canPlace(this.bs.sel,s);if((this.i
     this.atkCd=Math.max(0,this.atkCd-dt);
     if(inp.consumeAtk()){
       if(this.bs.on||this.riding){}
-      else if(!this.equip)this.ui.toast('جهّز سلاح من «الحقيبة» الأول','bad');
       else if(this.atkCd<=0)this.attack();
     }
     // الحيوانات
@@ -273,7 +272,7 @@ const s=this.buildSpec();const err=this.world.canPlace(this.bs.sel,s);if((this.i
     const wn=W.waterNormal;wn.offset.x+=dt*0.012;wn.offset.y+=dt*0.007;const day=this.atm.day;W.waterMat.color.setRGB(0.165*(0.2+0.8*day),0.49*(0.2+0.8*day),0.57*(0.2+0.8*day));
     W.sea.position.x=Math.round(P.pos.x/100)*100;W.sea.position.z=Math.round(P.pos.z/100)*100;
     // HUD
-    this.hudT=(this.hudT||0)-dt;if(this.hudT<=0){this.hudT=0.2;this.ui.setBars(S);this.ui.setClock(1+Math.floor((this.dayHours+ (8.2-6)/24*24)/24),this.atm.time,this.placeName(),this.civStage());}
+    this.hudT=(this.hudT||0)-dt;if(this.hudT<=0){this.hudT=0.2;this.ui.setBars(S);this.ui.setClock(1+Math.floor((this.dayHours+ (8.2-6)/24*24)/24),this.atm.time,this.placeName(),this.civStage());this.updateGuide();}
     this.sinceSave=(this.sinceSave||0)+dt;if(this.sinceSave>12){this.sinceSave=0;this.save();}
   }
   attack(){
@@ -287,12 +286,13 @@ const s=this.buildSpec();const err=this.world.canPlace(this.bs.sel,s);if((this.i
       this.animals.shootArrow(P.pos.x+dx*0.6,P.pos.y+1.45,P.pos.z+dz*0.6,dx,dy,dz);this.sound.play('shoot');
       return;
     }
-    const W={spear:{dmg:14,reach:2.9,cd:0.7},sword:{dmg:22,reach:2.4,cd:0.55},ironSword:{dmg:34,reach:2.5,cd:0.5}}[this.equip];
+    const W=this.equip?{spear:{dmg:14,reach:2.9,cd:0.7},sword:{dmg:22,reach:2.4,cd:0.55},ironSword:{dmg:34,reach:2.5,cd:0.5}}[this.equip]:{dmg:6,reach:2.3,cd:0.5};
     if(!W)return;
     this.atkCd=W.cd;P.swing=0.35;this.camShake=0.1;
     const fx=-Math.sin(this.yaw),fz=-Math.cos(this.yaw);
     this.sound.play('swoosh');
     const r=this.animals.melee(P.pos.x,P.pos.z,fx,fz,W.reach,W.dmg);if(r.hits>0){this.sound.play('hit');this.hitStop=0.06;this.camShake=0.3;}
+    else{const res=this.world.nearestResource(P.pos.x,P.pos.z);if(res){const ddx=res.col.x-P.pos.x,ddz=res.col.z-P.pos.z;const dl=Math.hypot(ddx,ddz)||1;if((ddx*fx+ddz*fz)/dl>0.2)this.hitResource(res);}}
     for(const a of r.kills)this.ui.toast('قتلت '+KINDS[a.kind].name+'! اجمع الغنائم','good');
   }
   onPlayerHit(d,sx,sz){
@@ -302,13 +302,46 @@ const s=this.buildSpec();const err=this.world.canPlace(this.bs.sel,s);if((this.i
     this.player.vel.x+=dx/l*7;this.player.vel.z+=dz/l*7;
     if(this.inv.armor&&!this.armorToast){this.armorToast=true;this.ui.toast('الدرع قلل الضرر','good');setTimeout(()=>this.armorToast=false,8000);}
   }
+  hitResource(res){
+    const P=this.player,W=this.world,col=res.col,isT=!!col.tree;
+    const oreKind=!isT&&col.rock&&col.rock.kind;
+    if(col.hp===undefined)col.hp=isT?(this.inv.axe?3:6):(this.inv.ironPick?2:this.inv.pickaxe?3:8);
+    col.hp--;P.swing=0.35;this.camShake=0.16;this.sound.play(isT?'chop':'mine');
+    {const c=res.c;const hy=P.pos.y+1.1;
+      if(isT){this.fx.burst(col.x,hy,col.z,{n:9,color:0xc98f45,speed:3,up:2.2,life:0.6});this.fx.shakeIM(c.treeIms[col.tree.kind],col.tree.idx);}
+      else{this.fx.burst(col.x,hy,col.z,{n:oreKind?12:9,color:oreKind?0xffb050:0xbdbdbd,speed:3.2,up:2.4,life:0.6});this.fx.shakeIM([c.ims.rock],col.rock.idx);}}
+    if(col.hp<=0){const c=res.c;
+      if(isT){const fd=Math.atan2(col.x-P.pos.x,col.z-P.pos.z);this.fx.treeFall(col.tree.kind,c.treeIms[col.tree.kind],col.tree.idx,col.x,0,col.z,fd,()=>{this.sound.play('crash');this.fx.burst(col.x,P.pos.y+0.5,col.z,{n:16,color:0x7db35a,speed:3.6,up:2.6,life:0.8});});this.camShake=0.3;}
+      else{this.fx.rockShatter(col.x,W.T.H(col.x,col.z)+0.4,col.z,col.r,W.mats.rock);this.sound.play('shatter');this.camShake=0.28;}
+      W.removeResource(res);const ny=P.pos.y+1.7;if(isT){const n=col.tree.kind==='palm'?2:3+(Math.random()<0.5?1:0);this.inv.wood+=n;const st=Math.random()<0.6?1:0;this.inv.stick+=st;this.fx.number(col.x,ny,col.z,'+'+n+' خشب','#9fe08a',true);this.ui.toast(`+${n} خشب`+(st?' +1 عصا':''),'good');}
+      else if(oreKind){const n=2+(Math.random()<0.5?1:0);this.inv[oreKind]=(this.inv[oreKind]||0)+n;this.fx.number(col.x,ny,col.z,'+'+n+' '+(oreKind==='iron'?'حديد':'نحاس'),'#ffcf70',true);this.ui.toast(`+${n} خام ${oreKind==='iron'?'حديد':'نحاس'}`,'good');}
+      else{const n=2+(Math.random()<0.5?1:0);this.inv.stone+=n;this.fx.number(col.x,ny,col.z,'+'+n+' حجر','#cfcfcf',true);this.ui.toast(`+${n} حجر`,'good');}}
+    else this.ui.toast(isT?'ضربة...':'تكسير...');
+  }
+  updateGuide(){
+    const inv=this.inv;
+    const early=(inv.stick+inv.stone+inv.fiber+inv.wood+(inv.axe?10:0)+(inv.pickaxe?10:0))<8&&!this.bs.on&&!this.riding&&this.state==='play';
+    if(!early){this.ui.setMarker(0,0,null);return;}
+    const P=this.player,W=this.world;
+    let t=W.nearestItem(P.pos.x,P.pos.z,45),kind='item';
+    if(!t){const r=W.nearestResourceFar(P.pos.x,P.pos.z,45);if(r){t={x:r.col.x,y:P.pos.y+2.4,z:r.col.z};kind='res';}}
+    if(!t){this.ui.setMarker(0,0,null);return;}
+    const v=new THREE.Vector3(t.x,(t.y||P.pos.y)+1.0,t.z).project(this.camera);
+    const behind=v.z>1;let x=(v.x*0.5+0.5)*this.vw,y=(-v.y*0.5+0.5)*this.vh;let edge=false;
+    if(behind||x<24||x>this.vw-24||y<40||y>this.vh-24){edge=true;
+      let dx=v.x,dy=v.y;if(behind){dx=-dx;dy=-dy;}
+      const ang=Math.atan2(-dy,dx);const rx=this.vw/2-36,ry=this.vh/2-52;
+      x=this.vw/2+Math.cos(ang)*rx;y=this.vh/2+Math.sin(ang)*ry;}
+    const d=Math.round(Math.hypot(t.x-P.pos.x,t.z-P.pos.z));
+    this.ui.setMarker(x,y,d+' م',kind,edge);
+  }
   updateInteract(dt){
     const P=this.player,W=this.world,inp=this.input;this.drinkCd=Math.max(0,(this.drinkCd||0)-dt);
     if(this.bs.on){this.updateGhost();this.input.setActionLabel(this.bs.demo?'اهدم':'ضع',true);if(this.input.consumeAct())this.placePiece();return;}
     let act=null,label='';
-    const it=W.nearestItem(P.pos.x,P.pos.z,2.3);
+    const it=W.nearestItem(P.pos.x,P.pos.z,3.4);
     if(it&&it.type!=='bush_empty'){act={kind:'item',it};label={stick:'اجمع عصا',stone:'اجمع حجر',fiber:'اجمع ألياف',berries:'اقطف توت',note:'اقرأ الورقة',crystal:'اجمع كريستال'}[it.type];}
-    else if(!P.swim&&(this.res=W.nearestResource(P.pos.x,P.pos.z))){const t=this.res.col.tree;act={kind:t?'tree':'rock'};label=t?(inp_has(this,'axe')?'اقطع الشجرة':'محتاج فأس'):(inp_has(this,'pickaxe')?'اكسر الصخرة':'محتاج معول');}
+    else if(!P.swim&&(this.res=W.nearestResource(P.pos.x,P.pos.z))){const t=this.res.col.tree;act={kind:t?'tree':'rock'};label=t?(inp_has(this,'axe')?'اقطع الشجرة':'اقطع الشجرة بإيدك'):(inp_has(this,'pickaxe')?'اكسر الصخرة':'اكسر الصخرة بإيدك');}
     else if(!P.swim){
       const v=W.inVillage(P.pos.x,P.pos.z);
       if(v&&v.well&&Math.hypot(v.well.x-P.pos.x,v.well.z-P.pos.z)<3.2){act={kind:'well'};label='اشرب من البئر';}
@@ -332,22 +365,7 @@ const s=this.buildSpec();const err=this.world.canPlace(this.bs.sel,s);if((this.i
     this.ui.setPrompt(label?label:'');inp.setActionLabel(label?label.split(' ')[0]:'تفاعل',!!act);
     if(inp.consumeAct()&&act){
       const S=this.stats;
-      if(act.kind==='tree'||act.kind==='rock'){const col=this.res.col;const isT=act.kind==='tree';
-        if(isT&&!this.inv.axe){this.ui.toast('اصنع فأس حجرية الأول (عصي + حجارة + ألياف)','bad');}
-        else if(!isT&&!this.inv.pickaxe){this.ui.toast('اصنع معول حجري الأول','bad');}
-        else{const oreKind=!isT&&col.rock&&col.rock.kind;
-          if(col.hp===undefined)col.hp=(!isT&&this.inv.ironPick)?2:3;col.hp--;P.swing=0.35;this.camShake=0.16;this.sound.play(isT?'chop':'mine');
-          {const c=this.res.c;const hy=P.pos.y+1.1;
-            if(isT){this.fx.burst(col.x,hy,col.z,{n:9,color:0xc98f45,speed:3,up:2.2,life:0.6});this.fx.shakeIM(c.treeIms[col.tree.kind],col.tree.idx);}
-            else{this.fx.burst(col.x,hy,col.z,{n:oreKind?12:9,color:oreKind?0xffb050:0xbdbdbd,speed:3.2,up:2.4,life:0.6});this.fx.shakeIM([c.ims.rock],col.rock.idx);}}
-          if(col.hp<=0){const c=this.res.c;
-            if(isT){const fd=Math.atan2(col.x-P.pos.x,col.z-P.pos.z);this.fx.treeFall(col.tree.kind,c.treeIms[col.tree.kind],col.tree.idx,col.x,0,col.z,fd,()=>{this.sound.play('crash');this.fx.burst(col.x,P.pos.y+0.5,col.z,{n:16,color:0x7db35a,speed:3.6,up:2.6,life:0.8});});this.camShake=0.3;}
-            else{this.fx.rockShatter(col.x,W.T.H(col.x,col.z)+0.4,col.z,col.r,this.world.mats.rock);this.sound.play('shatter');this.camShake=0.28;}
-            W.removeResource(this.res);const ny=P.pos.y+1.7;if(isT){const n=col.tree.kind==='palm'?2:3+(Math.random()<0.5?1:0);this.inv.wood+=n;const st=Math.random()<0.6?1:0;this.inv.stick+=st;this.fx.number(col.x,ny,col.z,'+'+n+' خشب','#9fe08a',true);this.ui.toast(`+${n} خشب`+(st?' +1 عصا':''),'good');}
-            else if(oreKind){const n=2+(Math.random()<0.5?1:0);this.inv[oreKind]=(this.inv[oreKind]||0)+n;this.fx.number(col.x,ny,col.z,'+'+n+' '+(oreKind==='iron'?'حديد':'نحاس'),'#ffcf70',true);this.ui.toast(`+${n} خام ${oreKind==='iron'?'حديد':'نحاس'}`,'good');}
-            else{const n=2+(Math.random()<0.5?1:0);this.inv.stone+=n;this.fx.number(col.x,ny,col.z,'+'+n+' حجر','#cfcfcf',true);this.ui.toast(`+${n} حجر`,'good');}}
-          else this.ui.toast(isT?'ضربة...':'تكسير...');}
-      }else if(act.kind==='item'){const o=act.it;
+      if(act.kind==='tree'||act.kind==='rock'){this.hitResource(this.res);}else if(act.kind==='item'){const o=act.it;
         if(o.type==='berries'){W.takeItem(o);S.hunger=Math.min(100,S.hunger+14);S.thirst=Math.min(100,S.thirst+3);this.ui.toast('أكلت توت طازج','good');}
         else if(o.type==='note'){W.takeItem(o);W.noteRead.add(o.lore.id);this.state='paused';this.ui.note(o.lore,()=>{this.ui.clear();this.state='play';this.last=performance.now();});}
         else{W.takeItem(o);const n=o.type==='fiber'?1+(Math.random()<0.5?1:0):1;this.inv[o.type]=(this.inv[o.type]||0)+n;this.sound.play('pickup');this.ui.toast(`+${n} ${{stick:'عصا',stone:'حجر',fiber:'ألياف',crystal:'كريستال'}[o.type]}`,'good');}

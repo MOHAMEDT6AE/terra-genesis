@@ -5,7 +5,7 @@ export class Input{
     const el=document.createElement('div');el.className='tg-touch';root.appendChild(el);this.el=el;
     el.innerHTML=`<div class="tg-joy-zone"></div><div class="tg-look-zone"></div>
     <div class="tg-joy" hidden><div class="tg-joy-knob"></div></div>
-    <div class="tg-btns"><button class="tg-btn tg-act" data-b="act" type="button"><span>تفاعل</span></button><button class="tg-btn tg-atk" data-b="atk" type="button" hidden><span>هجوم</span></button><button class="tg-btn tg-jump" data-b="jump" type="button"><span>قفز</span></button><button class="tg-btn tg-spr" data-b="spr" type="button"><span>ركض</span></button></div>`;
+    <div class="tg-btns"><button class="tg-btn tg-act" data-b="act" type="button"><span>تفاعل</span></button><button class="tg-btn tg-atk" data-b="atk" type="button"><span>هجوم</span></button><button class="tg-btn tg-jump" data-b="jump" type="button"><span>قفز</span></button><button class="tg-btn tg-spr" data-b="spr" type="button"><span>ركض</span></button></div>`;
     this.zoneJ=el.querySelector('.tg-joy-zone');this.zoneL=el.querySelector('.tg-look-zone');this.joyEl=el.querySelector('.tg-joy');this.knob=el.querySelector('.tg-joy-knob');
     this.actBtn=el.querySelector('.tg-act');this.atkBtn=el.querySelector('.tg-atk');this.btns=el.querySelector('.tg-btns');this.atkQ=false;
     const J=this.zoneJ;

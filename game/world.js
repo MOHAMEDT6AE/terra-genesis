@@ -171,7 +171,7 @@ export class World{
       if(s>0.9)c.colliders.push({x,z,r:s*0.9,rock:{idx:rock.length-1,id:rid,kind:oreKind}});}
     // pickups
     const sticks=[],stones=[],fibers=[],bushes=[],berries=[];
-    for(let k=0;k<26;k++){const x=x0+rnd()*CHUNK,z=z0+rnd()*CHUNK;const h=T.H(x,z);const t=rnd();const id=`${cx}_${cz}_${k}`;if(h<0.7||T.slope(x,z)>0.6||T.riverDist(x,z)<5)continue;if(this.collected.has(id))continue;
+    for(let k=0;k<36;k++){const x=x0+rnd()*CHUNK,z=z0+rnd()*CHUNK;const h=T.H(x,z);const t=rnd();const id=`${cx}_${cz}_${k}`;if(h<0.7||T.slope(x,z)>0.6||T.riverDist(x,z)<5)continue;if(this.collected.has(id))continue;
       const ry=rnd()*6.28;
       if(t<0.3){const o={x,y:h,z,ry,s:1,id,type:'stick'};sticks.push(o);c.items.push(o);}
       else if(t<0.55){const o={x,y:h,z,ry,s:1,id,type:'stone'};stones.push(o);c.items.push(o);}
@@ -251,7 +251,12 @@ export class World{
   }
   nearestResource(x,z){
     const [cx,cz]=this.chunkAt(x,z);let best=null,bd=1e9;
-    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const c=this.chunks.get(this.key(cx+i,cz+j));if(!c)continue;for(const o of c.colliders){if(!o.tree&&!o.rock)continue;const d=Math.hypot(o.x-x,o.z-z)-o.r;if(d<1.5&&d<bd){bd=d;best={col:o,c};}}}
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const c=this.chunks.get(this.key(cx+i,cz+j));if(!c)continue;for(const o of c.colliders){if(!o.tree&&!o.rock)continue;const d=Math.hypot(o.x-x,o.z-z)-o.r;if(d<2.3&&d<bd){bd=d;best={col:o,c};}}}
+    return best;
+  }
+  nearestResourceFar(x,z,maxd=45){
+    const [cx,cz]=this.chunkAt(x,z);let best=null,bd=maxd;
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const c=this.chunks.get(this.key(cx+i,cz+j));if(!c)continue;for(const o of c.colliders){if(!o.tree&&!o.rock)continue;const d=Math.hypot(o.x-x,o.z-z);if(d<bd){bd=d;best={col:o,c};}}}
     return best;
   }
   removeResource(res){
