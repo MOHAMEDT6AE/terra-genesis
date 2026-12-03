@@ -46,7 +46,7 @@ export class Atmosphere{
     this.sun.intensity=clamp(el*3.4,0,2.8)*(el>0?1:0);
     
     this.moon.position.set(focus.x-sd.x*200,Math.max(90,-sd.y*200),focus.z-sd.z*200+40);this.moon.target.position.copy(focus);this.moon.target.updateMatrixWorld();this.moon.intensity=0.75*night;
-    this.hemi.intensity=lerp(0.42,0.85,day);this.hemi.color.setHex(0xbcd8ff).lerp(new THREE.Color(0x4a62a0),night);this.hemi.groundColor.setHex(0x4a4030).lerp(new THREE.Color(0x10131c),night);
+    this.hemi.intensity=lerp(0.45,0.95,day);this.hemi.color.setHex(0xbcd8ff).lerp(new THREE.Color(0x4a62a0),night);this.hemi.groundColor.setHex(0x4a4030).lerp(new THREE.Color(0x10131c),night);
     fogColor(el,this.fc);this.fog.color.copy(this.fc);this.scene.background=null;
     this.fog.near=lerp(25,70,day);this.fog.far=lerp(300,560,day)*(1);
     u.rayleigh.value=lerp(0.2,1.6,day)+ (1-Math.abs(el))*0.0;
@@ -58,7 +58,7 @@ export class Atmosphere{
     this.cloudMat.opacity=lerp(0.35,0.85,day);
     this.moonDisc.position.copy(this.camera.position).addScaledVector(sd,-3300);this.moonDisc.lookAt(this.camera.position);this.moonDisc.material.opacity=night*0.9;
     this.el=el;this.day=day;this.night=night;
-    this.renderer.toneMappingExposure=lerp(1.25,0.85,day);
+    this.renderer.toneMappingExposure=lerp(1.3,1.02,day);
   }
   updateEnv(){
     this.envSky.material.uniforms.sunPosition.value.copy(this.sunDir);const eu=this.envSky.material.uniforms;eu.turbidity.value=5;eu.rayleigh.value=lerp(0.2,1.6,this.day);

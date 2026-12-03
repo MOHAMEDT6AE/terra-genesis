@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import { Noise, clamp, lerp, smooth, mulberry32 } from './util.js';
 
-export const CHUNK=100, SEGS=32, WORLD_R=700, NCH=16; // 16x16 chunks -> -800..800
+export const CHUNK=100, SEGS=48, WORLD_R=700, NCH=16; // 16x16 chunks -> -800..800
 export const SEA=0;
 const nz=new Noise(20261202), nz2=new Noise(777), nz3=new Noise(4242);
 
@@ -12,36 +12,19 @@ export class Terrain{
     this.buildRivers();
     this.findSpawn();
   }
-  // base height without rivers
+  // جزيرة صغيرة للنسخة التجريبية: نصف قطر ~55 متر حوالين المركز
   base(x,z){
-    const d=Math.hypot(x,z)/WORLD_R;
-    const warp=nz.fbm(x*0.0025+9,z*0.0025+3,3)*0.30;
-    const m=1-smooth(0.5,1.0,d+warp);
-    const c=smooth(0.0,0.8,m);
-    const hills=nz.fbm(x*0.0045,z*0.0045,4)*20+nz2.fbm(x*0.02,z*0.02,2)*2.2;
-    const mmask=smooth(-0.04,0.16,nz2.fbm(x*0.0022+100,z*0.0022-50,3))*smooth(0.4,0.8,c);
-    const ridge=Math.pow(nz3.ridged(x*0.0042,z*0.0042,5),1.4)*215*mmask;
-    const plains=smooth(0.2,0.6,nz.fbm(x*0.003-40,z*0.003+40,2)+0.2);
-    let land=7+hills*(0.6+0.4*(1-plains))+ridge;
-    return land*c-30*Math.pow(1-c,3)+ (c<0.6?0:0);
+    const d=Math.hypot(x,z);
+    const warp=nz.fbm(x*0.02+9,z*0.02+3,3)*7;
+    const dd=(d+warp)/58;
+    const m=1-smooth(0.68,1.0,dd);
+    const c=smooth(0.0,0.65,m);
+    const hills=nz.fbm(x*0.03,z*0.03,3)*1.5+nz2.fbm(x*0.06,z*0.06,2)*0.45;
+    const knoll=Math.max(0,1-Math.hypot(x-16,z+16)/30)*3.4;
+    const land=2.3+hills+knoll;
+    return land*c-7*Math.pow(1-c,2);
   }
-  buildRivers(){
-    const r=mulberry32(99);
-    // find mountain peaks
-    const peaks=[];
-    for(let i=0;i<4000;i++){const x=(r()*2-1)*550,z=(r()*2-1)*550;const h=this.base(x,z);if(h>45)peaks.push({x,z,h});}
-    peaks.sort((a,b)=>b.h-a.h);
-    const used=[];
-    for(const pk of peaks){
-      if(this.rivers.length>=3)break;
-      if(used.some(u=>Math.hypot(u.x-pk.x,u.z-pk.z)<260))continue;
-      const path=this.descend(pk.x,pk.z);
-      if(path){used.push(pk);this.rivers.push(path);}
-    }
-    for(const rv of this.rivers){
-      for(const p of rv.pts){const k=Math.floor(p.x/24)+','+Math.floor(p.z/24);let a=this.riverGrid.get(k);if(!a){a=[];this.riverGrid.set(k,a);}a.push(p);}
-    }
-  }
+  buildRivers(){ /* مفيش أنهار في الجزيرة الصغيرة */ }
   descend(x,z){
     const pts=[];let dirx=0,dirz=0;let stuck=0;const step=7;
     // start a bit lower on the slope
@@ -85,14 +68,10 @@ export class Terrain{
   riverDist(x,z){return this.nearRiver(x,z).d;}
   slope(x,z){const e=1.5;const gx=(this.H(x+e,z)-this.H(x-e,z))/(2*e),gz=(this.H(x,z+e)-this.H(x,z-e))/(2*e);return Math.hypot(gx,gz);}
   findSpawn(){
-    // meadow: height 3..9, flat, away from rivers, near coast
-    let best=null,bs=1e9;const r=mulberry32(5);
-    for(let i=0;i<3000;i++){const a=r()*Math.PI*2,rad=200+r()*350;const x=Math.cos(a)*rad,z=Math.sin(a)*rad;const h=this.H(x,z);if(h<3||h>9)continue;const s=this.slope(x,z);if(s>0.12)continue;if(this.riverDist(x,z)<30)continue;
-      // flat neighbourhood
-      let v=0;for(let k=0;k<8;k++){const q=k/8*6.283;v+=Math.abs(this.H(x+Math.cos(q)*30,z+Math.sin(q)*30)-h);}
-      // close to water: prefer
-      const sc=v+Math.abs(rad-420)*0.02;if(sc<bs){bs=sc;best={x,z};}}
-    this.spawn=best||{x:0,z:0};
+    // مركز الجزيرة: مكان مستوي قريب من المية
+    let best={x:0,z:6},bs=1e9;
+    for(let a=0;a<24;a++){for(let rad=0;rad<=22;rad+=4){const x=Math.cos(a/24*6.283)*rad,z=Math.sin(a/24*6.283)*rad+4;const h=this.H(x,z);if(h<1.6||h>4)continue;const sc=this.slope(x,z)*10+Math.abs(h-2.6);if(sc<bs){bs=sc;best={x,z};}}}
+    this.spawn=best;
   }
 }
 

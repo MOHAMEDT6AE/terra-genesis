@@ -14,7 +14,7 @@ import { clamp, lerp, damp, dampAngle } from './util.js';
 
 const DEFAULTS={quality:'medium',fps:60,uiScale:1,sens:1,sound:true};
 const QCAP={low:1.0,medium:1.35,high:1.75};
-const V=1;
+const V=2;
 const NEWINV=()=>({stick:0,stone:0,fiber:0,wood:0,axe:0,pickaxe:0,spear:0,sword:0,bow:0,arrow:0,armor:0,meatRaw:0,meatCooked:0,hide:0,fang:0,crystal:0,mountHeart:0,copper:0,iron:0,copperIngot:0,ironIngot:0,ironSword:0,ironPick:0,moto:0,car:0,place:{}});
 const RECIPES=[
  {id:'axe',name:'فأس حجرية',desc:'تقطع بيها الأشجار وتجيب خشب',cost:{stick:2,stone:2,fiber:2},once:true,owned:i=>i.axe>0},
@@ -50,7 +50,7 @@ export class Game{
     this.settings={...DEFAULTS,...(adapters.settingsAdapter.load()||{})};
     this.canvas=document.createElement('canvas');this.canvas.className='tg-canvas';root.appendChild(this.canvas);
     let gl;
-    this.renderer=new THREE.WebGLRenderer({canvas:this.canvas,antialias:false,powerPreference:'high-performance'});
+    this.renderer=new THREE.WebGLRenderer({canvas:this.canvas,antialias:true,powerPreference:'high-performance'});
     const r=this.renderer;r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=0.85;
     r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
     this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(62,1,0.2,3800);
@@ -58,8 +58,8 @@ export class Game{
     this.quests=new Quests();this.qc={chopped:0,mined:0,kills:0,drank:0,cooked:0,tamed:0};
     this.ui=new UI(root,{pause:()=>this.pause(),bag:()=>this.openBag(),craft:()=>this.openCraft(),build:()=>this.toggleBuild(),buildRot:()=>{this.bs.rot=(this.bs.rot+1)%2;},buildPlace:()=>this.placePiece(),buildExit:()=>this.toggleBuild(false),buildDemo:()=>{this.bs.demo=!this.bs.demo;this.bs.key='';this.refreshBuildBar();},menuAction:a=>this.menuAction(a),pauseAction:a=>this.pauseAction(a),quests:()=>this.openQuests()});
     this.dprScale=1;this.fpsAcc=0;this.fpsN=0;this.slowT=0;this.fastT=0;this.lastRender=0;
-    this.yaw=0;this.pitch=0.38;this.dist=5.2;this.camPos=new THREE.Vector3();
-    this.stats={health:100,hunger:100,thirst:100,stamina:100};this.inv=NEWINV();this.dayHours=0;this.bs={on:false,sel:'floor',rot:0,ghost:null,key:'',demo:false};
+    this.yaw=0;this.pitch=0.34;this.dist=4.7;this.camPos=new THREE.Vector3();
+    this.stats={health:100,hunger:100,thirst:100,stamina:100};this.inv=NEWINV();this.dayHours=0;this.bs={on:false,sel:'campfire',rot:0,ghost:null,key:'',demo:false};
     this.equip=null;this.atkCd=0;this.nightWarned=false;this.golemKilled=false;this.golemT=0;
     this.resize();window.addEventListener('resize',()=>this.resize());
     new ResizeObserver(()=>this.resize()).observe(root);
@@ -81,8 +81,8 @@ export class Game{
     this.animals.onHurt=(a,dmg)=>{this.fx.number(a.x,a.y+1.4,a.z,'-'+dmg,'#ffd34d');this.fx.burst(a.x,a.y+0.9,a.z,{n:9,color:0xff5540,speed:2.6,up:1.6,life:0.5,grav:7});};
     const sp=this.world.T.spawn;this.player.setPos(sp.x,this.world.T.H(sp.x,sp.z),sp.z);
     this.applyQuality();
-    this.ui.setLoad(0.05,'جاري تكوين الجبال والأنهار...');
-    await this.world.loadAround(sp.x,sp.z,p=>this.ui.setLoad(0.1+p*0.85,'جاري زراعة الغابات...'));
+    this.ui.setLoad(0.05,'جاري تكوين الجزيرة...');
+    await this.world.loadAround(sp.x,sp.z,p=>this.ui.setLoad(0.1+p*0.85,'جاري زراعة الأشجار...'));
     this.atm.updateEnv();
     this.ui.setLoad(1,'جاهز');
     this.state='menu';this.ui.menu(!!this.ad.saveAdapter.load());
@@ -120,7 +120,7 @@ export class Game{
   clearPieces(){const W=this.world;for(const p of W.pieces){W.structGroup.remove(p.mesh);}for(const l of W.lamps)W.structGroup.remove(l.light);W.pieces.length=0;W.fires.length=0;W.lamps.length=0;W.sboxes.length=0;}
   nearBench(){return this.world.pieces.some(p=>p.type==='workbench'&&Math.hypot(p.x-this.player.pos.x,p.z-this.player.pos.z)<8);}
   nearLab(){return this.world.pieces.some(p=>p.type==='lab'&&Math.hypot(p.x-this.player.pos.x,p.z-this.player.pos.z)<9);}
-  openCraft(){if(this.state!=='play'&&this.state!=='paused')return;this.state='paused';const show=()=>this.ui.craft(RECIPES,this.inv,id=>{this.doCraft(id);show();},()=>{this.ui.clear();this.state='play';this.last=performance.now();},this.nearBench(),this.nearLab());show();}
+  openCraft(){if(this.state!=='play'&&this.state!=='paused')return;this.state='paused';const show=()=>this.ui.craft(RECIPES.filter(r=>['axe','pickaxe','campfire','spear'].includes(r.id)),this.inv,id=>{this.doCraft(id);show();},()=>{this.ui.clear();this.state='play';this.last=performance.now();},this.nearBench(),this.nearLab());show();}
   doCraft(id){const r=RECIPES.find(x=>x.id===id);if(!r||!r.can(this.inv)||(r.once&&r.owned(this.inv)))return;
     if(r.bench&&!this.nearBench()){this.ui.toast('محتاج تكون جنب طاولة عمل','bad');return;}
     if(r.lab&&!this.nearLab()){this.ui.toast('محتاج تكون جنب المعمل','bad');return;}
@@ -197,17 +197,18 @@ const s=this.buildSpec();const err=this.world.canPlace(this.bs.sel,s);if((this.i
     if(has('furnace')||inv.ironIngot>0||inv.ironSword>0||inv.ironPick>0)return 'عصر الحديد';
     if(has('campfire'))return 'عصر النار';
     return 'العصر الحجري';}
-  placeName(){const p=this.player.pos,w=this.world;const v=w.inVillage(p.x,p.z);if(v)return 'قرية مهجورة';if(w.inCave(p.x,p.z))return 'داخل كهف';if(this.player.swim)return 'البحر';const h=w.T.H(p.x,p.z);if(w.T.riverDist(p.x,p.z)<6)return 'النهر';if(h<2.8)return 'الشاطئ';if(h>95)return 'قمة الجبل';if(h>55)return 'الجبل';if(h>30)return 'مرتفعات';return 'السهل والغابات';}
+  placeName(){const p=this.player.pos;if(this.player.swim)return 'البحر';const h=this.world.T.H(p.x,p.z);if(h<1.2)return 'الشاطئ';if(h>4.2)return 'التلة';return 'جزيرة البداية';}
   update(dt){
     const P=this.player,W=this.world,T=W.T,inp=this.input,S=this.stats;
     // camera look
-    const lk=inp.consumeLook();const k=0.0052*this.settings.sens;this.yaw-=lk.dx*k;this.pitch=clamp(this.pitch+lk.dy*k,-0.15,1.25);
+    const lk=inp.consumeLook();const k=0.0062*this.settings.sens;this.lookIdle=(lk.dx||lk.dy)?0:(this.lookIdle||0)+dt;this.yaw-=lk.dx*k;this.pitch=clamp(this.pitch+lk.dy*k,-0.15,1.25);
     // movement
     let mv=inp.getMove();let mag=Math.min(1,Math.hypot(mv.x,mv.y));
     if(this.riding){const v=this.riding;
       this.vehicles.drive(v,clamp(-mv.y,-1,1),clamp(mv.x,-1,1),dt);this.sound.engineRev(Math.abs(v.speed)/VEHICLE_KINDS[v.kind].maxSpeed);
       this.yaw=dampAngle(this.yaw,v.heading+Math.PI,2.5,dt);
       mv={x:0,y:0};mag=0;P.pos.set(v.x,v.y,v.z);P.heading=v.heading;P.speed=Math.abs(v.speed);}
+    if(!this.riding&&(this.lookIdle||0)>1.2&&P.speed>3.2){this.yaw=dampAngle(this.yaw,P.heading+Math.PI,1.1,dt);}
     const fx=-Math.sin(this.yaw),fz=-Math.cos(this.yaw);const rx=Math.cos(this.yaw),rz=-Math.sin(this.yaw);
     let dx=fx*(-mv.y)+rx*mv.x,dz=fz*(-mv.y)+rz*mv.x;const dl=Math.hypot(dx,dz);if(dl>0){dx/=dl;dz/=dl;}
     const ground=T.H(P.pos.x,P.pos.z);const deep=ground<-1.1;P.swim=deep;
@@ -226,8 +227,8 @@ const s=this.buildSpec();const err=this.world.canPlace(this.bs.sel,s);if((this.i
       const tryMove=(mx,mz)=>{const nx=P.pos.x+mx,nz=P.pos.z+mz;const gn=T.H(nx,nz);const lim=sl*1.45+0.12;if(P.pos.y>=gn-0.02&&!P.grounded)return true;if(gn-P.pos.y>lim&&P.pos.y<=T.H(P.pos.x,P.pos.z)+0.25)return false;P.pos.x=nx;P.pos.z=nz;return true;};
       if(!tryMove(sx,sz)){if(!tryMove(sx,0))tryMove(0,sz);}
       W.collide(P.pos,P.radius);
-      const rr=Math.hypot(P.pos.x,P.pos.z);if(rr>735){const k2=735/rr;P.pos.x*=k2;P.pos.z*=k2;if(!this.warnedEdge){this.ui.toast('المحيط واسع جداً، مفيش طريق من هنا');this.warnedEdge=true;setTimeout(()=>this.warnedEdge=false,5000);}}
     }
+    {const rr=Math.hypot(P.pos.x,P.pos.z);if(rr>58){const k2=58/rr;P.pos.x*=k2;P.pos.z*=k2;if(!this.warnedEdge){this.ui.toast('المية عميقة قدامك، ارجع للجزيرة');this.warnedEdge=true;setTimeout(()=>this.warnedEdge=false,5000);}}}
     // vertical
     const g2=T.H(P.pos.x,P.pos.z);
     if(deep){P.vy=0;P.pos.y=damp(P.pos.y,-0.82,6,dt);P.grounded=false;if(inp.consumeJump()){}}

@@ -49,33 +49,9 @@ export class World{
       const m=new THREE.Mesh(g2,this.waterMat);m.renderOrder=2;this.scene.add(m);this.riverMeshes.push(m);
     }
   }
-  placeVillages(){
-    const r=mulberry32(321);const T=this.T;const sp=T.spawn;
-    for(let tries=0;tries<4000&&this.villages.length<2;tries++){
-      const x=(r()*2-1)*520,z=(r()*2-1)*520;const d=Math.hypot(x-sp.x,z-sp.z);
-      if(d<140||d>420)continue;if(this.villages.some(v=>Math.hypot(v.x-x,v.z-z)<250))continue;
-      const h=T.H(x,z);if(h<4||h>38)continue;
-      let ok=true,mn=1e9,mx=-1e9;for(let k=0;k<12;k++){const a=k/12*6.283,rr=k<6?14:30;const hh=T.H(x+Math.cos(a)*rr,z+Math.sin(a)*rr);mn=Math.min(mn,hh);mx=Math.max(mx,hh);}
-      if(mx-mn>3.2||T.riverDist(x,z)<45)continue;
-      this.villages.push({x,z,y:h,id:this.villages.length});
-    }
-  }
+  placeVillages(){ /* مفيش قرى في النسخة التجريبية الصغيرة */ }
   inVillage(x,z,pad=0){return this.villages.find(v=>Math.hypot(v.x-x,v.z-z)<34+pad);}
-  placeCaves(){
-    const r=mulberry32(999);const T=this.T;const sp=T.spawn;
-    for(let tries=0;tries<6000&&this.caves.length<2;tries++){
-      const x=(r()*2-1)*560,z=(r()*2-1)*560;const d=Math.hypot(x-sp.x,z-sp.z);
-      if(d<150||d>520)continue;if(this.inVillage(x,z,90))continue;
-      if(this.caves.some(v=>Math.hypot(v.x-x,v.z-z)<300))continue;
-      const h=T.H(x,z);if(h<28||h>70)continue;
-      if(T.riverDist(x,z)<40)continue;
-      // اتجاه المنحدر (لتحديد وش المدخل)
-      const gx=T.H(x+2,z)-T.H(x-2,z),gz=T.H(x,z+2)-T.H(x,z-2);
-      const gl=Math.hypot(gx,gz);if(gl<0.9)continue; // محتاج منحدر
-      const ex=x-gx/gl*7,ez=z-gz/gl*7; // المدخل تحت المنحدر
-      this.caves.push({x,z,y:h,ex,ez,id:this.caves.length,ea:Math.atan2(-gx,-gz)});
-    }
-  }
+  placeCaves(){ /* مفيش كهوف في النسخة التجريبية الصغيرة */ }
   inCave(x,z){return this.caves.find(v=>Math.hypot(v.x-x,v.z-z)<9);}
   buildCave(v,c){
     const T=this.T;const r=mulberry32(v.id*31+7);const g=new THREE.Group();c.group.add(g);
@@ -147,36 +123,28 @@ export class World{
       if(this.inVillage(x,z,6))continue;
       const h=T.H(x,z);if(h<0.9)continue;
       const sl=T.slope(x,z);if(sl>0.62)continue;const rd=T.riverDist(x,z);if(rd<9)continue;
-      const fd=forestN.fbm(x*0.0065,z*0.0065,3)+0.1;
-      let dens=smooth(-0.12,0.18,fd);
-      if(h<3.6)dens=0.45*smooth(0.9,1.8,h); // beach palms
-      dens*=smooth(30,70,Math.hypot(x-T.spawn.x,z-T.spawn.z));
-      if(h>85)dens*=smooth(125,85,h);
+      const fd=forestN.fbm(x*0.03,z*0.03,3)+0.1;
+      let dens=smooth(-0.3,0.05,fd)*0.9+0.12;
+      if(h<2.3)dens=0.4*smooth(0.9,1.7,h); // نخيل الشاطئ
       if(r1>dens*0.85)continue;
-      const s=0.8+r2*0.7;const rot=r3*6.28;const sh=0.85+r4*0.3;const cc=[sh,sh,sh];
+      const s=0.8+r2*0.7;const rot=r3*6.28;const sh=0.85+r4*0.3;const cc=[sh*(0.88+r3*0.22),sh,sh*(0.88+r2*0.18)];
       const tid=`t${cx}_${cz}_${i}_${j}`;if(this.collected.has(tid))continue;
-      if(h<3.6){const o={x,y:h-0.1,z,ry:rot,s:s,c:cc,rx:0,rz:(r4-0.5)*0.06};palm.push(o);c.colliders.push({x,z,r:0.35,tree:{kind:'palm',idx:palm.length-1,id:tid}});}
-      else if(h>34||fd>0.42&&r2>0.4){pine.push({x,y:h-0.15,z,ry:rot,s:s*1.1,c:cc});c.colliders.push({x,z,r:0.45*s,tree:{kind:'pine',idx:pine.length-1,id:tid}});}
+      if(h<2.3){const o={x,y:h-0.1,z,ry:rot,s:s,c:cc,rx:0,rz:(r4-0.5)*0.06};palm.push(o);c.colliders.push({x,z,r:0.35,tree:{kind:'palm',idx:palm.length-1,id:tid}});}
+      else if(fd>0.5&&r2>0.55){pine.push({x,y:h-0.15,z,ry:rot,s:s*1.05,c:cc});c.colliders.push({x,z,r:0.45*s,tree:{kind:'pine',idx:pine.length-1,id:tid}});}
       else{oak.push({x,y:h-0.15,z,ry:rot,s:s,c:cc});c.colliders.push({x,z,r:0.5*s,tree:{kind:'oak',idx:oak.length-1,id:tid}});}
     }
     // rocks
-    for(let k=0;k<60;k++){const x=x0+rnd()*CHUNK,z=z0+rnd()*CHUNK;const h=T.H(x,z);if(h<0.5)continue;const sl=T.slope(x,z);const rr=rnd(),r2=rnd(),r3=rnd();
-      const rockiness=smooth(0.35,0.8,sl)+smooth(60,100,h)*0.7+smooth(0.2,0.6,rockN.fbm(x*0.02,z*0.02,2))*0.15;
+    for(let k=0;k<90;k++){const x=x0+rnd()*CHUNK,z=z0+rnd()*CHUNK;const h=T.H(x,z);if(h<0.5)continue;const sl=T.slope(x,z);const rr=rnd(),r2=rnd(),r3=rnd();
+      const rockiness=0.42+smooth(0.3,0.7,sl)*0.6+smooth(0.2,0.6,rockN.fbm(x*0.02,z*0.02,2))*0.2;
       if(this.inVillage(x,z,4))continue;
-      if(rr>rockiness*0.7+0.02)continue;if(T.riverDist(x,z)<7&&rnd()<0.5)continue;const rid=`r${cx}_${cz}_${k}`;if(this.collected.has(rid))continue;
-      const s=0.5+r2*r2*(1.2+rockiness*2.6);const sh=0.8+r3*0.4;
-      // خام: نحاس في المرتفعات، حديد جنب الكهوف وعلى القمم
-      let oreKind=null,cc=[sh,sh,sh];
-      const nearCave=this.caves&&this.caves.some(cv=>Math.hypot(cv.x-x,cv.z-z)<55);
-      if(s>0.9&&((h>45&&rr<0.25)||(nearCave&&rr<0.5))){
-        if(nearCave||h>70){oreKind='iron';cc=[sh*0.95,sh*0.55,sh*0.45];}
-        else{oreKind='copper';cc=[sh*1.25,sh*0.75,sh*0.45];}
-      }
+      if(rr>rockiness*0.7+0.02)continue;const rid=`r${cx}_${cz}_${k}`;if(this.collected.has(rid))continue;
+      const s=0.5+r2*r2*(1.0+rockiness*1.8);const sh=0.8+r3*0.4;
+      const oreKind=null,cc=[sh,sh,sh];
       rock.push({x,y:h-0.15*s,z,ry:r3*6.28,sx:s*(0.9+r2*0.5),sy:s*(0.7+r3*0.5),sz:s*(0.9+r3*0.5),c:cc,rz:(r2-0.5)*0.4,rx:(r3-0.5)*0.4});
       if(s>0.9)c.colliders.push({x,z,r:s*0.9,rock:{idx:rock.length-1,id:rid,kind:oreKind}});}
     // pickups
     const sticks=[],stones=[],fibers=[],bushes=[],berries=[];
-    for(let k=0;k<36;k++){const x=x0+rnd()*CHUNK,z=z0+rnd()*CHUNK;const h=T.H(x,z);const t=rnd();const id=`${cx}_${cz}_${k}`;if(h<0.7||T.slope(x,z)>0.6||T.riverDist(x,z)<5)continue;if(this.collected.has(id))continue;
+    for(let k=0;k<70;k++){const x=x0+rnd()*CHUNK,z=z0+rnd()*CHUNK;const h=T.H(x,z);const t=rnd();const id=`${cx}_${cz}_${k}`;if(h<0.7||T.slope(x,z)>0.6)continue;if(this.collected.has(id))continue;
       const ry=rnd()*6.28;
       if(t<0.3){const o={x,y:h,z,ry,s:1,id,type:'stick'};sticks.push(o);c.items.push(o);}
       else if(t<0.55){const o={x,y:h,z,ry,s:1,id,type:'stone'};stones.push(o);c.items.push(o);}

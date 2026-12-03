@@ -159,11 +159,8 @@ export class Animals{
       if(a.tamed)continue;
       if(d>200||(a.kind==='wolf'&&night<0.2&&d>55)||(a.kind==='golem'&&d>90)){this.scene.remove(a.g);this.list.splice(i,1);continue;}
       if(a.kind==='deer')deer++;else if(a.kind==='boar')boar++;else if(a.kind==='rabbit')rabbit++;else if(a.kind==='bear')bear++;else wolf++;}
-    if(night>0.5){while(wolf<3){const s=this.findSpot(px,pz,42,75);if(!s)break;this.spawn('wolf',s.x,s.z);wolf++;}}
-    if(deer<5){const s=this.findSpot(px,pz,50,130);if(s)this.spawn('deer',s.x,s.z);}
-    if(boar<3){const s=this.findSpot(px,pz,55,140);if(s)this.spawn('boar',s.x,s.z);}
-    if(rabbit<4){const s=this.findSpot(px,pz,35,110);if(s)this.spawn('rabbit',s.x,s.z);}
-    if(bear<1&&this.world.T.H(px,pz)>20){const s=this.findSpot(px,pz,60,130,22,60);if(s)this.spawn('bear',s.x,s.z);}
+    if(deer<3){const s=this.findSpot(px,pz,18,45);if(s)this.spawn('deer',s.x,s.z);}
+    if(rabbit<4){const s=this.findSpot(px,pz,12,40);if(s)this.spawn('rabbit',s.x,s.z);}
     if(this.list.length>14){const a=this.list.find(q=>Math.hypot(q.x-px,q.z-pz)>120);if(a){this.scene.remove(a.g);this.list.splice(this.list.indexOf(a),1);}}
   }
   moveTo(a,tx,tz,speed,dt){

@@ -118,3 +118,10 @@
 .tg-q-item small{display:block;font-size:11.5px;color:#c4d0b4}
 
 @media (max-height:480px) and (orientation:landscape){.tg-compass{top:74px}.tg-quest{top:46px}}
+/* slice: tighter controls */
+.tg-btn{transition:transform .06s ease,background .12s ease}
+.tg-btn.on{transform:scale(1.12)}
+.tg-act{width:calc(88px*var(--tg-s));height:calc(88px*var(--tg-s))}
+.tg-jump{width:calc(68px*var(--tg-s));height:calc(68px*var(--tg-s));right:calc(100px*var(--tg-s))}
+.tg-spr{width:calc(64px*var(--tg-s));height:calc(64px*var(--tg-s))}
+.tg-atk{width:calc(70px*var(--tg-s));height:calc(70px*var(--tg-s));right:calc(178px*var(--tg-s))}

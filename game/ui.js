@@ -77,7 +77,7 @@ export class UI{
       <button class="tg-mbtn ${hasSave?'':'tg-primary'}" data-a="new" type="button">${hasSave?'لعبة جديدة':'ابدأ اللعب'}</button>
       <button class="tg-mbtn" data-a="settings" type="button">الإعدادات</button>
       <button class="tg-mbtn" data-a="help" type="button">طريقة اللعب</button></div>
-      <div class="tg-ver">المرحلة 9: المهام والبوصلة والكنوز</div>`,s=>{
+      <div class="tg-ver">نسخة تجريبية صغيرة — جزيرة البداية</div>`,s=>{
       s.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>this.cb.menuAction(b.dataset.a)));});
   }
   pauseMenu(){this.show(`<div class="tg-title2">متوقف مؤقتاً</div><div class="tg-menu-btns">
@@ -87,29 +87,17 @@ export class UI{
     <button class="tg-mbtn" data-a="help" type="button">طريقة اللعب</button>
     <button class="tg-mbtn" data-a="save" type="button">حفظ الآن</button></div>`,s=>{s.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>this.cb.pauseAction(b.dataset.a)));});}
   help(back){this.show(`<div class="tg-title2">طريقة اللعب</div><div class="tg-help">
-    <p>• الجويستيك على الشمال للحركة، واسحب على اليمين لتحريك الكاميرا.</p>
-    <p>• المهام 📋 فوق على اليمين بترشدك خطوة بخطوة من أول عصاية لحد منارة الأمل. اضغط عليها تشوف القائمة كلها.</p>
-    <p>• البوصلة فوق في النص بتوريك الاتجاهات (ش/ق/ج/غ) وأماكن مهمة: 🏚 قرية مهجورة، ⛏ كهف، 🔥 موقدك.</p>
-    <p>• صناديق الكنز 📦 في القرى المهجورة وجوّه الكهوف — فيها غنائم جاهزة.</p>
-    <p>• الأرانب سريعة وسهلة للصيد الأول. خد بالك من الدببة في المرتفعات — قوية بس غنيمتها كبيرة.</p>
-    <p>• زر «هجوم» الأحمر شغال دايماً: اضرب بإيدك الأشجار والصخور والحيوانات من غير أي أداة. السهم ▼ الأخضر على الشاشة بيدلك على أقرب حاجة تجمعها.</p>
+    <p>• الجويستيك على الشمال للحركة، واسحب على اليمين لتحريك الكاميرا. الكاميرا بترجع وراك لوحدها لما تجري.</p>
+    <p>• المهام 📋 فوق على اليمين بترشدك خطوة بخطوة: اجمع، اصنع، ابني. اضغط عليها تشوف القائمة.</p>
+    <p>• البوصلة فوق في النص بتوريك الاتجاهات ومكان موقدك 🔥.</p>
+    <p>• زر «هجوم» الأحمر شغال دايماً: اضرب بإيدك الأشجار والصخور والحيوانات من غير أي أداة. السهم ▼ الأخضر بيدلك على أقرب حاجة تجمعها.</p>
     <p>• زر «قفز» و«ركض» (اضغط للتثبيت). الجري بيستهلك طاقة.</p>
     <p>• قرب من العصي والحجارة والألياف وشجيرات التوت واضغط «تفاعل».</p>
-    <p>• اشرب من البحر القريب أو النهر (قف على الشاطئ واضغط «تفاعل»). مية البحر مالحة وبتتعبك، اشرب من النهر أو البئر.</p>
-    <p>• بعد ما تجمع عصي وحجارة وألياف: «صناعة» ← فأس ومعول. بالفأس اقطع الأشجار أسرع وبالمعول اكسر الصخور أسرع.</p>
-    <p>• «بناء»: اختار قطعة (أرضية، جدار، باب، سقف، موقد)، لف بالشخصية لتحديد المكان، «تدوير» للجدران، وبعدين «ضع». زر «هدم» يفكك أقرب قطعة ويرجعها للحقيبة.</p>
-    <p>• الصيد: اصنع رمح أو سيف أو قوس من «صناعة»، جهّزه من «الحقيبة». الغزال بيهرب، الخنزير بيهجم لو قربت منه، والذئاب بتصطاد بالليل.</p>
-    <p>• النار بتحميك: الذئاب بتخاف تيجي جنب الموقد. اشوي اللحم النيء على الموقد (قرب منه واضغط «تفاعل»).</p>
-    <p>• اللحم النيء خطر على صحتك، المشوي بيشبع أكتر. اصنع درع جلدي من جلود الصيد عشان تقلل ضرر الهجمات.</p>
-    <p>• الترويض: لو معاك 2 لحم نيء وقربت من ذئب أو خنزير مش هجومي، هتقدر تروّضه — هيتبعك ويدافع عنك.</p>
-    <p>• الكهوف: في الجبال كهوف فيها كريستالات مضيئة. بس خد بالك: في كهف بيحرسه غول أسطوري ضخم. قتله صعب، جهّز سلاح ودرع وأكل.</p>
-    <p>• التعدين: صخور النحاس (برتقالية) في المرتفعات وصخور الحديد (غامقة) جنب الكهوف. اكسرها بالمعول، ابني «فرن صهر»، واصهر الخام بخشب.</p>
-    <p>• ابني «طاولة عمل» وجنبها تقدر تصنع السيف والمعول الحديدي من السبايك.</p>
-    <p>• بعد ما تقتل غول الكهف وتاخد «قلب الجبل»: ابني «معمل» واصنع موتوسيكل أو عربية، انشرها من الحقيبة واركبها بزر «تفاعل».</p>
-    <p>• جنب المعمل تقدر تصنع «مولد كهربا» و«عمود نور» بينور بالليل. الهدف الأخير: «منارة الأمل» — ابنيها وتبدأ الحضارة من جديد.</p>
-    <p>• راقب تقدمك في شريط الحالة فوق: من العصر الحجري لفجر الحضارة.</p>
+    <p>• اشرب من البحر (قف على الشاطئ واضغط «تفاعل»). المية المالحة بتتعب شوية.</p>
+    <p>• بعد ما تجمع عصي وحجارة وألياف: «صناعة» ← فأس ومعول ورمح. الفأس يقطع أسرع والمعول يكسر أسرع.</p>
+    <p>• «بناء»: اختار الموقد، مكان أخضر يعني ينفع، «ضع». زر «هدم» يفكك القطعة ويرجعها للحقيبة.</p>
+    <p>• الأرانب والغزلان للصيد: اضربها بزر «هجوم» وخد اللحم. اشوي اللحم النيء على الموقد (قرب منه واضغط «تفاعل»).</p>
     <p>• راقب القلوب ❤ والأكل والمية والطاقة تحت. لو الجوع أو العطش وصلوا صفر، الصحة هتقل.</p>
-    <p>• ادخل القرى المهجورة، فيها أوراق بتحكي القصة.</p>
     <p>• على الكمبيوتر: WASD حركة، مسافة قفز، Shift ركض، E تفاعل، Q هجوم.</p></div>
     <div class="tg-menu-btns"><button class="tg-mbtn tg-primary" data-a="back" type="button">رجوع</button></div>`,s=>s.querySelector('[data-a=back]').addEventListener('click',back));}
   settings(st,change,back,reset){
@@ -154,7 +142,7 @@ export class UI{
       s.querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('is-off'))return;onCraft(b.dataset.id);}));
       s.querySelector('[data-a=back]').addEventListener('click',back);});}
   buildBar(on,inv,sel,pick,demo){this.bb.hidden=!on;if(!on)return;const box=this.bb.querySelector('.tg-bb-pieces');box.innerHTML='';
-    for(const t of ['floor','wall','door','roof','campfire','furnace','workbench','lab','generator','lamp','beacon']){const n=(inv.place&&inv.place[t])||0;const b=document.createElement('button');b.type='button';b.className=(t===sel&&!demo?'on ':'')+(n?'':'empty');b.innerHTML=`${iconImg(t)}<i>${n}</i>`;b.title=PIECE_NAMES[t];b.addEventListener('click',()=>pick(t));box.appendChild(b);}this.bb.querySelector('[data-a=dem]').className=demo?'on dem':'';}
+    for(const t of ['campfire']){const n=(inv.place&&inv.place[t])||0;const b=document.createElement('button');b.type='button';b.className=(t===sel&&!demo?'on ':'')+(n?'':'empty');b.innerHTML=`${iconImg(t)}<i>${n}</i>`;b.title=PIECE_NAMES[t];b.addEventListener('click',()=>pick(t));box.appendChild(b);}this.bb.querySelector('[data-a=dem]').className=demo?'on dem':'';}
   note(n,back){this.show(`<div class="tg-title2">${n.title}</div><div class="tg-note">${n.text}</div><div class="tg-menu-btns"><button class="tg-mbtn tg-primary" data-a="back" type="button">تمام</button></div>`,s=>s.querySelector('[data-a=back]').addEventListener('click',back));}
   dead(again){this.show(`<div class="tg-title2">انتهت رحلتك</div><div class="tg-sub">البقاء صعب. ارجع وجرب تاني.</div><div class="tg-menu-btns"><button class="tg-mbtn tg-primary" data-a="again" type="button">حاول مرة تانية</button></div>`,s=>s.querySelector('[data-a=again]').addEventListener('click',again));}
 }

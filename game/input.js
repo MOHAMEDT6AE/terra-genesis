@@ -10,7 +10,7 @@ export class Input{
     this.actBtn=el.querySelector('.tg-act');this.atkBtn=el.querySelector('.tg-atk');this.btns=el.querySelector('.tg-btns');this.atkQ=false;
     const J=this.zoneJ;
     J.addEventListener('pointerdown',e=>{if(this.joy)return;e.preventDefault();J.setPointerCapture(e.pointerId);this.joy={id:e.pointerId,x:e.clientX,y:e.clientY};const r=this.root.getBoundingClientRect();this.joyEl.hidden=false;this.joyEl.style.left=(e.clientX-r.left)+'px';this.joyEl.style.top=(e.clientY-r.top)+'px';this.knob.style.transform='translate(0,0)';});
-    J.addEventListener('pointermove',e=>{if(!this.joy||e.pointerId!==this.joy.id)return;const R=62*this.uiScale;let dx=e.clientX-this.joy.x,dy=e.clientY-this.joy.y;const l=Math.hypot(dx,dy);if(l>R){dx=dx/l*R;dy=dy/l*R;}this.knob.style.transform=`translate(${dx}px,${dy}px)`;let mx=dx/R,my=dy/R;const m=Math.hypot(mx,my);if(m<0.12){mx=0;my=0;}this.move.x=mx;this.move.y=my;});
+    J.addEventListener('pointermove',e=>{if(!this.joy||e.pointerId!==this.joy.id)return;const R=62*this.uiScale;let dx=e.clientX-this.joy.x,dy=e.clientY-this.joy.y;const l=Math.hypot(dx,dy);if(l>R){dx=dx/l*R;dy=dy/l*R;}this.knob.style.transform=`translate(${dx}px,${dy}px)`;let mx=dx/R,my=dy/R;let m=Math.hypot(mx,my);if(m<0.1){mx=0;my=0;}else{const c=Math.pow(m,1.35)/m;mx*=c;my*=c;}this.move.x=mx;this.move.y=my;});
     const endJ=e=>{if(!this.joy||e.pointerId!==this.joy.id)return;this.joy=null;this.joyEl.hidden=true;this.move.x=0;this.move.y=0;};
     J.addEventListener('pointerup',endJ);J.addEventListener('pointercancel',endJ);
     const L=this.zoneL;

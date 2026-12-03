@@ -17,6 +17,13 @@ export class Player{
     const neck=cap(0.06,0.04,sk);neck.position.y=0.62;this.spine.add(neck);
     this.head=new THREE.Group();this.head.position.y=0.75;this.spine.add(this.head);
     const hd=new THREE.Mesh(new THREE.SphereGeometry(0.12,16,12),sk);hd.scale.set(0.95,1.1,1);hd.castShadow=true;this.head.add(hd);
+    const eyeM=new THREE.MeshStandardMaterial({color:0x1a1210,roughness:0.35});
+    const eL=new THREE.Mesh(new THREE.SphereGeometry(0.017,8,6),eyeM);eL.position.set(-0.045,0.01,0.105);this.head.add(eL);
+    const eR=new THREE.Mesh(new THREE.SphereGeometry(0.017,8,6),eyeM);eR.position.set(0.045,0.01,0.105);this.head.add(eR);
+    const brM=new THREE.MeshStandardMaterial({color:0x241812,roughness:0.9});
+    const bL=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.012,0.012),brM);bL.position.set(-0.047,0.055,0.1);bL.rotation.z=0.15;this.head.add(bL);
+    const bR=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.012,0.012),brM);bR.position.set(0.047,0.055,0.1);bR.rotation.z=-0.15;this.head.add(bR);
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(0.016,8,6),sk);nose.position.set(0,-0.015,0.115);this.head.add(nose);
     const hr=new THREE.Mesh(new THREE.SphereGeometry(0.128,16,12,0,Math.PI*2,0,Math.PI*0.62),hair);hr.position.y=0.012;hr.rotation.x=-0.25;this.head.add(hr);
     const hb=new THREE.Mesh(new THREE.SphereGeometry(0.1,12,8),hair);hb.position.set(0,0.0,-0.05);hb.scale.set(1.1,1.2,0.9);this.head.add(hb);
     const mk=(sgn)=>{const sh=new THREE.Group();sh.position.set(sgn*0.25,0.55,0);this.spine.add(sh);const up=cap(0.055,0.2,sk);up.position.y=-0.15;sh.add(up);const el=new THREE.Group();el.position.y=-0.3;sh.add(el);const lo=cap(0.048,0.2,sk);lo.position.y=-0.13;el.add(lo);const hand=new THREE.Mesh(new THREE.SphereGeometry(0.05,8,6),sk);hand.position.y=-0.28;el.add(hand);return {sh,el};};
