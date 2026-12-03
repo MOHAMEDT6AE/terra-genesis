@@ -121,6 +121,7 @@ export class World{
     for(let j=0;j<n;j++)for(let i=0;i<n;i++){
       const x=x0+(i+rnd()*0.9)*sp+0.5,z=z0+(j+rnd()*0.9)*sp+0.5;const r1=rnd(),r2=rnd(),r3=rnd(),r4=rnd();
       if(this.inVillage(x,z,6))continue;
+      if(Math.hypot(x-T.spawn.x,z-T.spawn.z)<11)continue;
       const h=T.H(x,z);if(h<0.9)continue;
       const sl=T.slope(x,z);if(sl>0.62)continue;const rd=T.riverDist(x,z);if(rd<9)continue;
       const fd=forestN.fbm(x*0.03,z*0.03,3)+0.1;
